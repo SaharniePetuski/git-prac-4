@@ -4,15 +4,26 @@
 Функции варианта: задания 7, 9, 26, 29, 31.
 """
 
+from collections.abc import Callable
 import textwrap
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
+
+
+IntArray = npt.NDArray[np.int64]
+State = dict[str, Any]
 
 
 # ===== Вспомогательные функции ввода =====
 
 
-def read_int(prompt, min_value=None, max_value=None):
+def read_int(
+    prompt: str,
+    min_value: int | None = None,
+    max_value: int | None = None,
+) -> int:
     """Запрашивает целое число, пока не будет введено корректное."""
     while True:
         text = input(prompt).strip()
@@ -33,7 +44,7 @@ def read_int(prompt, min_value=None, max_value=None):
 # ===== Пункт 1. Ввод размера массива =====
 
 
-def input_size(state):
+def input_size(state: State) -> None:
     """Пункт 1. Запрашивает размер массива (ширину и высоту)."""
     print("--- Ввод размера массива ---")
     cols = read_int("Элементов по ширине (столбцов): ", min_value=1)
@@ -46,10 +57,10 @@ def input_size(state):
 # ===== Пункт 2. Создание массива =====
 
 
-def fill_manually(state):
+def fill_manually(state: State) -> None:
     """Заполняет массив значениями, введёнными пользователем."""
     rows, cols = state["rows"], state["cols"]
-    array = np.zeros((rows, cols), dtype=np.int64)
+    array: IntArray = np.zeros((rows, cols), dtype=np.int64)
     for i in range(rows):
         for j in range(cols):
             array[i, j] = read_int(f"Элемент [{i}][{j}]: ")
@@ -57,14 +68,14 @@ def fill_manually(state):
     print("Массив создан вручную.")
 
 
-def fill_randomly(state):
+def fill_randomly(state: State) -> None:
     """Заполняет массив случайными числами от 0 до 100."""
     shape = (state["rows"], state["cols"])
     state["array"] = np.random.randint(0, 101, size=shape, dtype=np.int64)
     print("Массив заполнен случайными целыми числами от 0 до 100.")
 
 
-def create_array(state):
+def create_array(state: State) -> None:
     """Пункт 2. Создание массива: вручную, автоматически или назад."""
     if state["rows"] == 0:
         print("Сначала задайте размер массива (пункт 1).")
@@ -90,7 +101,7 @@ def create_array(state):
 # ===== Пункт 3. Просмотр массива =====
 
 
-def format_array(array):
+def format_array(array: IntArray) -> str:
     """Возвращает массив в виде выровненного текста."""
     width = max(len(str(x)) for x in array.flat)
     return "\n".join(
@@ -98,9 +109,9 @@ def format_array(array):
     )
 
 
-def show_array(state):
+def show_array(state: State) -> None:
     """Пункт 3. Выводит созданный массив на экран."""
-    array = state["array"]
+    array: IntArray | None = state["array"]
     if array is None:
         print("Массив ещё не создан (пункт 2).")
         return
@@ -112,7 +123,7 @@ def show_array(state):
 # ===== Пункт 4. Выполнение функций =====
 
 
-def print_diagonals(array):
+def print_diagonals(array: IntArray) -> None:
     """Задание 7. Печатает главную и побочную диагонали массива."""
     rows, cols = array.shape
     if rows != cols:
@@ -125,7 +136,7 @@ def print_diagonals(array):
     print("Побочная диагональ:", " ".join(map(str, anti_diag)))
 
 
-def sum_above_main_diagonal(array):
+def sum_above_main_diagonal(array: IntArray) -> None:
     """Задание 9. Сумма элементов выше главной диагонали."""
     rows, cols = array.shape
     above = array[np.triu_indices(rows, k=1, m=cols)]
@@ -136,7 +147,7 @@ def sum_above_main_diagonal(array):
     print("Сумма:", above.sum())
 
 
-def min_of_row_maxima(array):
+def min_of_row_maxima(array: IntArray) -> None:
     """Задание 26. Минимум среди максимумов строк и его позиция."""
     row_max = array.max(axis=1)
     row = int(row_max.argmin())
@@ -146,7 +157,7 @@ def min_of_row_maxima(array):
     print(f"Позиция элемента: строка {row}, столбец {col}")
 
 
-def replace_by_first_row_sum(array):
+def replace_by_first_row_sum(array: IntArray) -> None:
     """Задание 29. Замена элементов, меньших суммы первой строки."""
     first_sum = array[0].sum()
     result = array.copy()
@@ -157,14 +168,14 @@ def replace_by_first_row_sum(array):
     print("(исходный массив не изменён)")
 
 
-def sum_positive_in_rows_without_zero(array):
+def sum_positive_in_rows_without_zero(array: IntArray) -> None:
     """Задание 31. Сумма положительных элементов в строках без нулей."""
-    total = 0
-    rows_used = []
+    total: int = 0
+    rows_used: list[int] = []
     for i, row in enumerate(array):
         if np.any(row == 0):
             continue
-        total += row[row > 0].sum()
+        total += int(row[row > 0].sum())
         rows_used.append(i)
     if rows_used:
         print("Строки без нулевых элементов:", *rows_used)
@@ -173,7 +184,7 @@ def sum_positive_in_rows_without_zero(array):
     print("Сумма положительных элементов этих строк:", total)
 
 
-def wait_back():
+def wait_back() -> None:
     """Показывает пункт «Назад» и ждёт, пока пользователь его выберет."""
     print()
     print("0. Назад")
@@ -181,7 +192,7 @@ def wait_back():
         print("Ошибка: для возврата введите 0.")
 
 
-FUNCTIONS = {
+FUNCTIONS: dict[str, tuple[str, Callable[[IntArray], None]]] = {
     "a": (
         "Напечатать главную и побочную диагонали двумерного массива "
         "(задание 7).",
@@ -211,9 +222,9 @@ FUNCTIONS = {
 }
 
 
-def run_functions(state):
+def run_functions(state: State) -> None:
     """Пункт 4. Меню функций варианта 10."""
-    array = state["array"]
+    array: IntArray | None = state["array"]
     if array is None:
         print("Массив ещё не создан (пункт 2).")
         return
@@ -238,7 +249,7 @@ def run_functions(state):
 # ===== Главное меню и точка входа =====
 
 
-def print_menu():
+def print_menu() -> None:
     """Выводит главное меню."""
     print()
     print("=== Главное меню ===")
@@ -249,9 +260,9 @@ def print_menu():
     print("5. Выход")
 
 
-def main():
+def main() -> None:
     """Главный цикл программы."""
-    state = {"rows": 0, "cols": 0, "array": None}
+    state: State = {"rows": 0, "cols": 0, "array": None}
     while True:
         print_menu()
         choice = input("Выберите пункт меню: ").strip()
@@ -275,4 +286,3 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print("\nРабота программы прервана пользователем.")
-
