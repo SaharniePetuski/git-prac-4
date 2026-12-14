@@ -49,7 +49,7 @@ def input_size(state):
 def fill_manually(state):
     """Заполняет массив значениями, введёнными пользователем."""
     rows, cols = state["rows"], state["cols"]
-    array = np.zeros((rows, cols), dtype=int)
+    array = np.zeros((rows, cols), dtype=np.int64)
     for i in range(rows):
         for j in range(cols):
             array[i, j] = read_int(f"Элемент [{i}][{j}]: ")
@@ -60,7 +60,7 @@ def fill_manually(state):
 def fill_randomly(state):
     """Заполняет массив случайными числами от 0 до 100."""
     shape = (state["rows"], state["cols"])
-    state["array"] = np.random.randint(0, 101, size=shape)
+    state["array"] = np.random.randint(0, 101, size=shape, dtype=np.int64)
     print("Массив заполнен случайными целыми числами от 0 до 100.")
 
 
