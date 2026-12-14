@@ -114,8 +114,11 @@ def show_array(state):
 
 def print_diagonals(array):
     """Задание 7. Печатает главную и побочную диагонали массива."""
-    n = min(array.shape)
-    last = array.shape[1] - 1
+    rows, cols = array.shape
+    if rows != cols:
+        print("Примечание: матрица не квадратная, построены усечённые диагонали.")
+    n = min(rows, cols)
+    last = cols - 1
     main_diag = [array[i, i] for i in range(n)]
     anti_diag = [array[i, last - i] for i in range(n)]
     print("Главная диагональ: ", " ".join(map(str, main_diag)))
